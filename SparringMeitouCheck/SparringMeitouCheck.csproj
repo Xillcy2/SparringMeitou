@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline checks of Sparring for Meitou (no game window): its numbers, its saved data and settings page, then whole spars and prisoner bouts
+       in a real Meitou world without a window (Bench.cs; needs the Kenshi install).
+       _sdk\dotnet11\dotnet.exe run -c Release [-p:GameDir=<game folder>]; the exit code is the number of failures. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GameDir Condition="'$(GameDir)' == '' and '$(MEITOU_GAME_DIR)' != ''">$(MEITOU_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(LOCALAPPDATA)\Meitou\versions\0.27.1-nightly.20261209.2</GameDir>
+    <AssemblySearchPath_UseCandidateAssemblyFiles>false</AssemblySearchPath_UseCandidateAssemblyFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SparringMeitou.csproj" />
+    <Reference Include="MeitouClient" HintPath="$(GameDir)\MeitouClient.dll" Private="true" />
+    <Reference Include="Meitou.Simulation" HintPath="$(GameDir)\Meitou.Simulation.dll" Private="true" />
+    <Reference Include="Meitou.Data" HintPath="$(GameDir)\Meitou.Data.dll" Private="true" />
+    <Reference Include="Meitou.Core" HintPath="$(GameDir)\Meitou.Core.dll" Private="true" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)\0Harmony.dll" Private="true" />
+    <Reference Include="BepuPhysics" HintPath="$(GameDir)\BepuPhysics.dll" Private="true" />
+    <Reference Include="BepuUtilities" HintPath="$(GameDir)\BepuUtilities.dll" Private="true" />
+    <Reference Include="DotRecast.Core" HintPath="$(GameDir)\DotRecast.Core.dll" Private="true" />
+    <Reference Include="DotRecast.Recast" HintPath="$(GameDir)\DotRecast.Recast.dll" Private="true" />
+  </ItemGroup>
+</Project>

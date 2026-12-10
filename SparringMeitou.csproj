@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Sparring for Meitou: one DLL for the newest Meitou.
+
+    Build against the NEWEST Meitou only (nobody plays an older one, so nothing here supports one). When a newer Meitou comes out, change the
+    default game folder below, SparringMeitouCheck's, and gameVersion in meitou.json. Needs a .NET 11 SDK:
+
+      _sdk\dotnet11\dotnet.exe build -c Release                       against the default game folder below
+      _sdk\dotnet11\dotnet.exe build -c Release -p:GameDir=<folder>   against another game
+
+    The build also fills dist\SparringMeitou\ with what goes into Kenshi\mods\SparringMeitou\, except SparringMeitou-source.zip: run
+    tools\make-source-zip.py after a build.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SparringMeitou</AssemblyName>
+    <RootNamespace>SparringMeitou</RootNamespace>
+    <Version>0.4.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <GameDir Condition="'$(GameDir)' == '' and '$(MEITOU_GAME_DIR)' != ''">$(MEITOU_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(LOCALAPPDATA)\Meitou\versions\0.27.1-nightly.20261209.2</GameDir>
+    <DefaultItemExcludes>$(DefaultItemExcludes);SparringMeitouCheck/**;**/bin/**;**/obj/**;**/dist/**</DefaultItemExcludes>
+    <AssemblySearchPath_UseCandidateAssemblyFiles>false</AssemblySearchPath_UseCandidateAssemblyFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SparringMeitouCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="MeitouClient" HintPath="$(GameDir)\MeitouClient.dll" Private="false" />
+    <Reference Include="Meitou.Simulation" HintPath="$(GameDir)\Meitou.Simulation.dll" Private="false" />
+    <Reference Include="Meitou.Data" HintPath="$(GameDir)\Meitou.Data.dll" Private="false" />
+    <Reference Include="Meitou.Core" HintPath="$(GameDir)\Meitou.Core.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameDir)\MeitouClient.dll')" Text="No Meitou game at '$(GameDir)'." />
+    <Message Importance="high" Text="$(MSBuildProjectName): building against $(GameDir)" />
+  </Target>
+
+  <Target Name="MeitouDist" AfterTargets="Build">
+    <PropertyGroup>
+      <MeitouDistDir>$(MSBuildProjectDirectory)\dist\$(AssemblyName)\</MeitouDistDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <MeitouDistFile Include="$(TargetPath);$(MSBuildProjectDirectory)\meitou.json;$(MSBuildProjectDirectory)\$(AssemblyName).mod;$(MSBuildProjectDirectory)\README.txt;$(MSBuildProjectDirectory)\LICENSE" />
+    </ItemGroup>
+    <Copy SourceFiles="@(MeitouDistFile)" DestinationFolder="$(MeitouDistDir)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="$(MSBuildProjectName): mod folder ready in $(MeitouDistDir)" />
+  </Target>
+</Project>
